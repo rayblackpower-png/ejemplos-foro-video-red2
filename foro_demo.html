@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Foro demo</title></head>
+<body>
+<h2>Foro demo (prototipo)</h2>
+<input id="title" placeholder="Título del hilo"><br>
+<textarea id="content" placeholder="Escribe tu mensaje"></textarea><br>
+<button id="create">Crear hilo</button>
+<hr>
+<div id="threads"></div>
+<script>
+function load(){
+const threads = JSON.parse(localStorage.getItem('threads')||'[]');
+const container = document.getElementById('threads'); container.innerHTML='';
+threads.forEach((t,i)=>{
+const el = document.createElement('div');
+el.innerHTML = `<h3>${t.title}</h3><p>${t.content}</p><button data-i="${i}" class="reply">Responder</button><div class="replies">${t.replies.map(r=>'<p>'+r+'</p>').join('')}</div><hr>`;
+container.appendChild(el);
+});
+document.querySelectorAll('.reply').forEach(b=>b.onclick=()=>{
+const i=b.dataset.i; const r=prompt('Respuesta:');
+if(r){ const th=JSON.parse(localStorage.getItem('threads')||'[]'); th[i].replies.push(r); localStorage.setItem('threads',JSON.stringify(th)); load(); }
+});
+}
+document.getElementById('create').onclick=()=>{
+const title=document.getElementById('title').value; const content=document.getElementById('content').value;
+if(!title||!content){alert('Título y mensaje requeridos'); return}
+const threads=JSON.parse(localStorage.getItem('threads')||'[]'); threads.unshift({title,content,replies:[]}); localStorage.setItem('threads',JSON.stringify(threads)); document.getElementById('title').value=''; document.getElementById('content').value=''; load();
+}
+load();
+</script>
+</body>
+</html>
